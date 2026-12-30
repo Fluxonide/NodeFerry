@@ -1,0 +1,16 @@
+{
+  "name": "nodeferry",
+  "version": "1.0.0",
+  "description": "Node.js rewrite of GoFerry — private Telegram MTProto uploader with FIFO queue and SQLite state",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "mime-types": "^2.1.35",
+    "telegram": "^2.26.22"
+  }
+}
