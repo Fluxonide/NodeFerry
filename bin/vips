@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import sharp from "sharp";
+
+// Emulate: vips thumbnail <input> .jpg[Q=<q>,strip,optimize_coding] <size> --size down ...
+const [, , subcmd, inputPath, outputSpec, sizeArg] = process.argv;
+
+if (subcmd !== "thumbnail" || !inputPath || !outputSpec || !sizeArg) {
+  console.error("Usage: vips thumbnail <input> <output> <size>");
+  process.exit(1);
+}
+
+const size = Number.parseInt(sizeArg, 10);
+if (!Number.isFinite(size) || size <= 0) {
+  console.error("Invalid size:", sizeArg);
+  process.exit(1);
+}
+
+const qMatch = /Q=(\d+)/.exec(outputSpec);
+const quality = qMatch ? Number.parseInt(qMatch[1], 10) : 65;
+
+sharp.concurrency(1);
+sharp.cache(false);
+
+const input = fs.readFileSync(inputPath);
+const out = await sharp(input, { limitInputPixels: false })
+  .rotate()
+  .resize(size, size, { fit: "inside", withoutEnlargement: true })
+  .jpeg({ quality, mozjpeg: true })
+  .toBuffer();
+
+process.stdout.write(out);
